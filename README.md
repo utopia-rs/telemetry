@@ -63,7 +63,7 @@ for (pool, active) in [("db", 3), ("cache", 1)] {
         .observe(move |observer| observer.observe(Number::Int(active), &[("pool", Value::from(pool))]));
 }
 
-let observed = tokio::runtime::Builder::new_current_thread()
+let observed = utopia_async::Builder::current_thread()
     .build()?
     .block_on(telemetry.observe("pool.connection.active.count"))
     .unwrap();
@@ -72,7 +72,7 @@ assert_eq!(observed.iter().map(|o| o.value).collect::<Vec<_>>(), vec![Number::In
 
 ## Export to an OpenTelemetry collector
 
-`OpenTelemetry` aggregates in memory and sends everything as one OTLP request when you call `collect`, typically on a timer. Instruments that never recorded are not exported, and when nothing has a data point nothing is sent.
+`OpenTelemetry` records into the OpenTelemetry SDK, which exports every 60 seconds. `collect` exports now.
 
 ```rust
 use utopia_telemetry::{OpenTelemetry, Telemetry, Value};
@@ -80,7 +80,6 @@ use utopia_telemetry::{OpenTelemetry, Telemetry, Value};
 let telemetry = OpenTelemetry::new("http://otel-collector:4318/v1/metrics", "appwrite", "api", "api-1")?;
 telemetry.counter("http.server.requests", Some("{request}"), None).add(1, &[("route", Value::from("/v1/health"))]);
 
-// On a timer: `telemetry.collect().await` sends everything recorded so far.
 ```
 
 ## Record nothing
@@ -93,6 +92,42 @@ use utopia_telemetry::{NoTelemetry, Telemetry};
 let telemetry = NoTelemetry;
 telemetry.histogram("ignored", None, None, None).record(1.5, &[]);
 ```
+
+## Contributing
+
+Development happens in [appwrite/appwrite](https://github.com/appwrite/appwrite), where this crate lives at [`crates/utopia/telemetry`](https://github.com/appwrite/appwrite/tree/main/crates/utopia/telemetry). Run these commands from a checkout of it. The [contributing guide](https://utopia-rs.dev/contributing) covers each step.
+
+### Test
+
+```bash
+cargo test -p utopia-telemetry
+cargo clippy -p utopia-telemetry --all-targets -- -D warnings
+cargo fmt --all --check
+```
+
+### Compare with PHP
+
+Replay the results PHP recorded for every case against Rust, without PHP:
+
+```bash
+COMPAT_LIB=telemetry cargo test -p compat
+```
+
+Run every case on both runtimes, fuzz both with generated inputs, then run the whole conversion check. These need the dev stack (`docker compose up -d`):
+
+```bash
+bin/compat run telemetry
+bin/compat fuzz telemetry
+bin/compat check telemetry
+```
+
+### Benchmark
+
+```bash
+bin/compat bench telemetry
+```
+
+This times every benchmark on PHP and on a release build of Rust, both in containers on the dev stack. It fails if Rust is slower. Add `--write` to record the run in [`tests/compat/telemetry/bench.json`](https://github.com/appwrite/appwrite/blob/main/tests/compat/telemetry/bench.json). Run it on a quiet machine, one library at a time.
 
 ## License
 
