@@ -13,7 +13,7 @@
 edition = "2024"
 rust-version = "1.100"
 name = "utopia-telemetry"
-version = "0.1.0"
+version = "0.1.1"
 build = false
 publish = true
 autolib = false
@@ -23,7 +23,7 @@ autotests = false
 autobenches = false
 description = "Metrics instruments (counters, histograms, gauges, observable gauges) over pluggable backends: none, in memory, and OpenTelemetry (OTLP over HTTP)."
 readme = "README.md"
-license = "BSD-3-Clause"
+license = "MIT"
 repository = "https://github.com/utopia-rs/telemetry"
 
 [package.metadata.utopia]
@@ -71,11 +71,11 @@ package = "utopia-php-std"
 version = "2"
 
 [dependencies.utopia-async]
-version = "0.1.0"
+version = "0.1.2"
 optional = true
 
 [dependencies.utopia-client]
-version = "0.1.0"
+version = "0.1.2"
 optional = true
 default-features = false
 
@@ -88,7 +88,7 @@ features = [
 default-features = false
 
 [dev-dependencies.utopia-async]
-version = "0.1.0"
+version = "0.1.2"
 
 [lints.clippy]
 as_ptr_cast_mut = "warn"
